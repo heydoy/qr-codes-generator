@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR 코드 생성기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+            background: #fbfbfd;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 0 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 60px 22px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        h1 {
+            font-size: 56px;
+            font-weight: 600;
+            color: #1d1d1f;
+            line-height: 1.07;
+            letter-spacing: -0.005em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 28px;
+            font-weight: 400;
+            color: #6e6e73;
+            line-height: 1.14;
+            letter-spacing: 0.007em;
+        }
+
+        .input-section {
+            background: white;
+            border-radius: 18px;
+            padding: 48px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            color: #1d1d1f;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            font-size: 17px;
+            transition: all 0.2s ease;
+            resize: vertical;
+            min-height: 140px;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: #fbfbfd;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #651FFF;
+            box-shadow: 0 0 0 4px rgba(101, 31, 255, 0.1);
+        }
+
+        .helper-text {
+            font-size: 14px;
+            color: #86868b;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 980px;
+            font-size: 17px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+        }
+
+        .generate-btn {
+            flex: 1;
+            background: #651FFF;
+            color: white;
+        }
+
+        .generate-btn:hover {
+            background: #7C3FFF;
+            transform: scale(1.01);
+        }
+
+        .generate-btn:active {
+            transform: scale(0.98);
+        }
+
+        .qr-display {
+            margin-top: 60px;
+            display: none;
+        }
+
+        .qr-display.show {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .qr-item {
+            background: white;
+            padding: 32px;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .qr-item:hover {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .qr-code-wrapper {
+            display: inline-block;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .url-display {
+            color: #6e6e73;
+            font-size: 14px;
+            word-break: break-all;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: #f5f5f7;
+            border-radius: 8px;
+            line-height: 1.4;
+        }
+
+        .item-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .item-buttons button {
+            flex: 1;
+            padding: 10px 20px;
+            font-size: 14px;
+            max-width: 120px;
+            border-radius: 980px;
+        }
+
+        .btn-svg {
+            background: white;
+            color: #651FFF;
+            border: 1px solid #651FFF;
+        }
+
+        .btn-svg:hover {
+            background: #651FFF;
+            color: white;
+        }
+
+        .btn-png {
+            background: #651FFF;
+            color: white;
+        }
+
+        .btn-png:hover {
+            background: #7C3FFF;
+        }
+
+        .download-all {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .download-all button {
+            background: #1d1d1f;
+            color: white;
+            padding: 14px 32px;
+            font-size: 17px;
+        }
+
+        .download-all button:hover {
+            background: #424245;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 40px;
+            }
+
+            .subtitle {
+                font-size: 21px;
+            }
+
+            .input-section {
+                padding: 32px 24px;
+            }
+
+            .qr-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">QR Generator</div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Create QR codes.</h1>
+            <p class="subtitle">Simple and fast.</p>
+        </div>
+
+        <div class="input-section">
+            <label for="urlInput">Enter URLs</label>
+            <textarea id="urlInput" placeholder="https://example.com&#10;https://another-example.com"></textarea>
+            <div class="helper-text">Enter one URL per line to generate multiple QR codes at once.</div>
+            
+            <div class="button-group">
+                <button class="generate-btn" onclick="generateQR()">Generate QR Codes</button>
+            </div>
+        </div>
+
+        <div class="qr-display" id="qrDisplay">
+            <h2 class="section-title">Your QR Codes</h2>
+            <div class="qr-grid" id="qrGrid"></div>
+            <div class="download-all">
+                <button onclick="downloadAllPNG()">Download All as ZIP</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script>
+        let qrCodeInstances = [];
+
+        function generateQR() {
+            const urlInput = document.getElementById('urlInput').value.trim();
+            
+            if (!urlInput) {
+                alert('URL을 입력해주세요!');
+                return;
+            }
+
+            // 줄바꿈으로 URL 분리
+            const urls = urlInput.split('\n').map(url => url.trim()).filter(url => url.length > 0);
+
+            if (urls.length === 0) {
+                alert('유효한 URL을 입력해주세요!');
+                return;
+            }
+
+            // 기존 QR 코드 제거
+            const qrGrid = document.getElementById('qrGrid');
+            qrGrid.innerHTML = '';
+            qrCodeInstances = [];
+
+            // 각 URL에 대해 QR 코드 생성
+            urls.forEach((url, index) => {
+                const qrItem = document.createElement('div');
+                qrItem.className = 'qr-item';
+                qrItem.id = `qr-item-${index}`;
+
+                const qrWrapper = document.createElement('div');
+                qrWrapper.className = 'qr-code-wrapper';
+                qrWrapper.id = `qrcode-${index}`;
+
+                const urlDisplay = document.createElement('div');
+                urlDisplay.className = 'url-display';
+                urlDisplay.textContent = url;
+
+                const buttonGroup = document.createElement('div');
+                buttonGroup.className = 'item-buttons';
+
+                const svgBtn = document.createElement('button');
+                svgBtn.textContent = 'SVG';
+                svgBtn.className = 'btn-svg';
+                svgBtn.onclick = () => downloadSVG(index);
+
+                const pngBtn = document.createElement('button');
+                pngBtn.textContent = 'PNG';
+                pngBtn.className = 'btn-png';
+                pngBtn.onclick = () => downloadPNG(index);
+
+                buttonGroup.appendChild(svgBtn);
+                buttonGroup.appendChild(pngBtn);
+
+                qrItem.appendChild(urlDisplay);
+                qrItem.appendChild(qrWrapper);
+                qrItem.appendChild(buttonGroup);
+                qrGrid.appendChild(qrItem);
+
+                // QR 코드 생성
+                const qrCode = new QRCode(qrWrapper, {
+                    text: url,
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                qrCodeInstances.push({ qrCode, url, index });
+            });
+
+            // 표시
+            document.getElementById('qrDisplay').classList.add('show');
+        }
+
+        function downloadSVG(index) {
+            const canvas = document.querySelector(`#qrcode-${index} canvas`);
+            if (!canvas) {
+                alert('QR 코드를 찾을 수 없습니다!');
+                return;
+            }
+
+            const size = canvas.width;
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, size, size);
+            
+            let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}">`;
+            svg += `<rect width="${size}" height="${size}" fill="white"/>`;
+            
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const i = (y * size + x) * 4;
+                    const r = imageData.data[i];
+                    if (r < 128) {
+                        svg += `<rect x="${x}" y="${y}" width="1" height="1" fill="black"/>`;
+                    }
+                }
+            }
+            svg += '</svg>';
+
+            const blob = new Blob([svg], { type: 'image/svg+xml' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `qrcode-${index + 1}.svg`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadPNG(index) {
+            const canvas = document.querySelector(`#qrcode-${index} canvas`);
+            if (!canvas) {
+                alert('QR 코드를 찾을 수 없습니다!');
+                return;
+            }
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `qrcode-${index + 1}.png`;
+                link.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        async function downloadAllPNG() {
+            if (qrCodeInstances.length === 0) {
+                alert('생성된 QR 코드가 없습니다!');
+                return;
+            }
+
+            const zip = new JSZip();
+            const folder = zip.folder('qrcodes');
+
+            for (let i = 0; i < qrCodeInstances.length; i++) {
+                const canvas = document.querySelector(`#qrcode-${i} canvas`);
+                if (canvas) {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve));
+                    folder.file(`qrcode-${i + 1}.png`, blob);
+                }
+            }
+
+            const content = await zip.generateAsync({ type: 'blob' });
+            saveAs(content, 'qrcodes.zip');
+        }
+
+        // Enter 키로 생성 (Ctrl+Enter)
+        document.getElementById('urlInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                generateQR();
+            }
+        });
+    </script>
+</body>
+</html>
