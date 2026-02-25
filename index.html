@@ -187,6 +187,11 @@
         border-radius: 18px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
         text-align: center;
+        display: flex;
+        flex-direction: column;
+        justify-items: center;
+        align-items: center;
+        gap: 8px;
         transition: all 0.3s ease;
       }
 
@@ -198,12 +203,12 @@
       .qr-code-wrapper {
         display: inline-block;
         margin-bottom: 20px;
-        border-radius: 12px;
         overflow: hidden;
       }
 
       .url-display {
         color: #6e6e73;
+        width: 100%;
         font-size: 13px;
         word-break: break-all;
         margin-bottom: 8px;
@@ -212,11 +217,24 @@
         border-radius: 8px;
         line-height: 1.4;
         font-family: "SF Mono", "Menlo", monospace;
+        display: block;
+        text-decoration: none;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .url-display:hover {
+        background: #e8e8ed;
+        color: #1d1d1f;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
 
       .filename-display {
         color: #651fff;
         font-size: 12px;
+        width: 100%;
         margin-bottom: 16px;
         padding: 6px 12px;
         background: #f0ecff;
@@ -439,9 +457,12 @@
           const qrItem = document.createElement("div");
           qrItem.className = "qr-item";
 
-          const urlDisplay = document.createElement("div");
+          const urlDisplay = document.createElement("a");
           urlDisplay.className = "url-display";
-          urlDisplay.textContent = url;
+          urlDisplay.href = url;
+          urlDisplay.target = "_blank";
+          urlDisplay.rel = "noopener noreferrer";
+          urlDisplay.textContent = `🔗 ${url}`;
 
           const filenameDisplay = document.createElement("div");
           filenameDisplay.className = "filename-display";
